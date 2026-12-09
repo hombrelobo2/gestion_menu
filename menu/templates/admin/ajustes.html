@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block titulo %}Ajustes · Panel{% endblock %}
+{% block contenido %}
+<section style="max-width:720px; margin-inline:auto">
+  <form method="post" class="tarjeta">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <h2>Ajustes</h2>
+
+    <div class="campo">
+      <label for="titulo">Título</label>
+      <input type="text" id="titulo" name="titulo" maxlength="120" value="{{ aj.titulo }}">
+    </div>
+    <div class="campo">
+      <label for="texto">Texto de bienvenida</label>
+      <textarea id="texto" name="texto" maxlength="2000">{{ aj.texto }}</textarea>
+    </div>
+    <div class="dos-col">
+      <div class="campo">
+        <label for="precio">Precio del menú</label>
+        <input type="text" id="precio" name="precio" maxlength="40" value="{{ aj.precio }}" placeholder="35 €">
+        <div class="ayuda">Texto libre. Vacío = no se muestra.</div>
+      </div>
+      <div class="campo">
+        <label for="precio_incluye">Qué incluye</label>
+        <input type="text" id="precio_incluye" name="precio_incluye" maxlength="200" value="{{ aj.precio_incluye }}" placeholder="Bebida, pan y café incluidos">
+      </div>
+    </div>
+
+    <h3 style="margin-top:10px">📍 La comida</h3>
+    <div class="dos-col">
+      <div class="campo">
+        <label for="lugar">Lugar</label>
+        <input type="text" id="lugar" name="lugar" maxlength="120" value="{{ aj.lugar }}" placeholder="Restaurante El Puerto">
+      </div>
+      <div class="campo">
+        <label for="direccion">Dirección o enlace de mapas</label>
+        <input type="text" id="direccion" name="direccion" maxlength="300" value="{{ aj.direccion }}" placeholder="Calle del Mar 3, Bilbao  ·  o  https://maps.app.goo.gl/…">
+        <div class="ayuda">Sale como enlace al mapa en la web y en el recordatorio.</div>
+      </div>
+    </div>
+    <div class="dos-col">
+      <div class="campo">
+        <label for="comida_dt">Fecha y hora de la comida</label>
+        <input type="datetime-local" id="comida_dt" name="comida_dt" value="{{ aj.comida_dt }}">
+      </div>
+      <div class="campo">
+        <label for="fecha_comida">Cómo se dice <span class="muted peq">(opcional)</span></label>
+        <input type="text" id="fecha_comida" name="fecha_comida" maxlength="100" value="{{ aj.fecha_comida }}" placeholder="viernes 19 de diciembre a las 14:00">
+        <div class="ayuda">Si lo dejas vacío, se usa la fecha y hora de al lado.</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:10px" id="cuenta">⏳ Plazo y cuenta atrás</h3>
+    <div class="campo">
+      <label for="cierre_dt">Cierre de la lista</label>
+      <input type="datetime-local" id="cierre_dt" name="cierre_dt" value="{{ aj.cierre_dt }}">
+    </div>
+    <label style="font-weight:400; display:flex; gap:8px; align-items:flex-start; margin-bottom:14px">
+      <input type="checkbox" name="cierre_auto" value="1" {{ 'checked' if aj.cierre_auto == '1' }} style="margin-top:4px">
+      <span>🔒 Cerrar la lista automáticamente a esa hora (después ya no se puede apuntar nadie ni cambiar el menú; los organizadores sí)</span></label>
+    <p class="ayuda" style="margin:-4px 0 8px">Cuenta atrás en la portada:</p>
+    <div class="opciones-cuenta">
+      {% for v, t in [('no', 'Desactivada'), ('cierre', 'Hasta el cierre de la lista'), ('comida', 'Hasta la comida')] %}
+      <label><input type="radio" name="cuenta_atras" value="{{ v }}" {{ 'checked' if aj.cuenta_atras == v }}> {{ t }}</label>
+      {% endfor %}
+    </div>
+
+    <h3 style="margin-top:22px">🍽️ Formulario y portada</h3>
+    {% for k, t in [('permitir_fuera_lista', 'Permitir «Menú fuera de lista» (dos primeros, dos segundos…)'),
+                    ('pedir_notas', 'Pedir alergias o intolerancias'),
+                    ('mostrar_apuntados', 'Enseñar quién se ha apuntado (nombre e inicial del apellido). Si no, solo el número')] %}
+    <label style="font-weight:400; display:flex; gap:8px; align-items:flex-start; margin-bottom:8px">
+      <input type="checkbox" name="{{ k }}" value="1" {{ 'checked' if aj[k] }} style="margin-top:4px"><span>{{ t }}</span></label>
+    {% endfor %}
+
+    <button class="btn bloque-movil" style="margin-top:10px">💾 Guardar ajustes</button>
+  </form>
+
+  <form method="post" class="tarjeta" style="margin-top:16px; scroll-margin-top:120px" id="telegram">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <h3>🔔 Avisos por Telegram</h3>
+    <p class="ayuda" style="margin-top:-4px">Un mensaje con cada comensal nuevo, cambio de menú o baja y, si quieres, la copia de seguridad cada noche.
+      {% if aj.telegram_token and aj.telegram_chats %}<b style="color:var(--abeto)">Activados.</b>{% else %}Desactivados.{% endif %}</p>
+
+    {% if tg_msgs %}<div class="avisos" style="margin:10px 0 14px">{% for tipo, m in tg_msgs %}<div class="aviso {{ tipo }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+
+    <details class="plegable" style="margin-bottom:12px" {{ 'open' if not aj.telegram_token }}>
+      <summary>Cómo crear el bot (2 minutos)</summary>
+      <ol class="ayuda" style="margin:8px 0 0 18px; display:grid; gap:4px">
+        <li>En Telegram abre <b>@BotFather</b>, escribe <code>/newbot</code> y ponle un nombre (por ejemplo «Comida del grupo»).</li>
+        <li>Copia el <b>token</b> que te da y pégalo aquí debajo.</li>
+        <li>Abre el chat de tu bot y pulsa <b>Iniciar</b>. Para avisar a varios organizadores, crea un grupo, añade el bot y escribid <code>/start</code>.</li>
+        <li>Pulsa <b>Detectar chats</b> y luego <b>Enviar prueba</b>.</li>
+      </ol>
+    </details>
+    <div class="campo">
+      <label for="telegram_token">Token del bot</label>
+      <input type="password" id="telegram_token" name="telegram_token" maxlength="100" autocomplete="off"
+             placeholder="{{ '•••••••• guardado (vacío = mantener)' if aj.telegram_token else '123456789:AA…' }}">
+      {% if aj.telegram_token %}<label style="font-weight:400; margin-top:6px"><input type="checkbox" name="telegram_quitar" value="1"> Quitar el token (desactiva los avisos)</label>{% endif %}
+    </div>
+    <div class="campo">
+      <label for="telegram_chats">Chats que reciben los avisos</label>
+      <input type="text" id="telegram_chats" name="telegram_chats" maxlength="300" value="{{ aj.telegram_chats }}" placeholder="Se rellena con «Detectar chats»">
+      <div class="ayuda">IDs separados por comas. Los de grupos empiezan por «-».</div>
+    </div>
+    <label style="font-weight:400; display:flex; gap:8px; align-items:flex-start; margin-bottom:14px">
+      <input type="checkbox" name="telegram_copia" value="1" {{ 'checked' if aj.telegram_copia == '1' }} style="margin-top:4px">
+      <span>💾 <b>Enviar la copia de seguridad cada noche</b> (a las 03:00, solo si ha cambiado algo).</span></label>
+    <div class="botones acciones-pagina">
+      <button class="btn" name="accion" value="tg_guardar">💾 Guardar</button>
+      <button class="btn sec" name="accion" value="tg_detectar">🔍 Detectar chats</button>
+      <button class="btn sec" name="accion" value="tg_prueba">📨 Enviar prueba</button>
+      <button class="btn sec" name="accion" value="tg_copia">📦 Enviar copia ahora</button>
+    </div>
+    <p class="ayuda" style="margin-top:8px">Cada botón guarda también lo que hayas escrito arriba.</p>
+  </form>
+
+  <div class="tarjeta" style="margin-top:16px" id="copias">
+    <h3>💾 Copia de seguridad</h3>
+    <p class="ayuda" style="margin-top:-4px">Todo en un .zip: el menú, los comensales con su elección y los ajustes (incluido el token de Telegram).</p>
+    <a class="btn oro bloque-movil" href="{{ url_for('admin_copia') }}">⬇️ Descargar copia (.zip)</a>
+
+    <form method="post" action="{{ url_for('admin_importar') }}" enctype="multipart/form-data" style="margin-top:18px"
+          data-confirmar="Se van a SUSTITUIR todos los datos actuales por los de la copia. Lo de ahora se guardará en el servidor por si acaso. ¿Seguir?">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Importar una copia</label>
+      <input type="file" id="copia" name="copia" accept=".zip,application/zip" class="oculto-accesible">
+      <label for="copia" class="btn sec bloque-movil" style="font-weight:600">📂 Elegir archivo .zip</label>
+      <span class="ayuda" id="copia-nombre"></span>
+      <label style="font-weight:400; display:flex; gap:8px; align-items:flex-start; margin:12px 0">
+        <input type="checkbox" name="confirmo" value="1" style="margin-top:4px">
+        <span>Entiendo que se <b>sustituyen todos los datos</b> actuales por los de la copia.</span></label>
+      <button class="btn bloque-movil">⬆️ Importar copia</button>
+    </form>
+  </div>
+
+  <form method="post" action="{{ url_for('admin_reiniciar') }}" class="tarjeta peligro" style="margin-top:16px; scroll-margin-top:120px" id="reinicio">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <h3>🧹 Empezar de cero</h3>
+    <p class="ayuda" style="margin-top:-4px">Para usar la misma web en la próxima comida. <b>Borra</b> a todos los comensales y vuelve a abrir
+      la lista. <b>Se mantienen</b> el título, los textos, el precio, el lugar, Telegram y el resto de ajustes.
+      Antes se guarda una copia automática en el servidor (y si quieres, descarga tú otra arriba).</p>
+    <label style="font-weight:400; display:flex; gap:8px; align-items:flex-start; margin:0 0 8px">
+      <input type="checkbox" name="platos" value="1" checked style="margin-top:4px">
+      <span>Borrar también los platos del menú</span></label>
+    <label style="font-weight:400; display:flex; gap:8px; align-items:flex-start; margin:0 0 12px">
+      <input type="checkbox" name="fechas" value="1" checked style="margin-top:4px">
+      <span>Borrar también las fechas (comida, cierre y cuenta atrás)</span></label>
+    <div class="campo">
+      <label for="frase">Escribe <b>EMPEZAR DE CERO</b> para confirmar</label>
+      <input type="text" id="frase" name="frase" autocomplete="off" autocapitalize="characters" spellcheck="false"
+             placeholder="EMPEZAR DE CERO" required data-frase="EMPEZAR DE CERO">
+    </div>
+    <button class="btn rojo bloque-movil" data-boton-frase disabled>🧹 Borrar todo y empezar de cero</button>
+  </form>
+</section>
+{% endblock %}

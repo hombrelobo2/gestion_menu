@@ -1,0 +1,22 @@
+[Unit]
+Description=Gestión Menú - comensales y menú de la comida del grupo
+After=network.target
+
+[Service]
+User=menu
+Group=menu
+WorkingDirectory=/opt/menu
+EnvironmentFile=/etc/menu/menu.env
+ExecStart=/opt/menu/.venv/bin/gunicorn --workers 2 --threads 4 --bind 0.0.0.0:__PUERTO__ --access-logfile - wsgi:app
+Restart=on-failure
+RestartSec=3
+
+# Endurecimiento
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/menu
+
+[Install]
+WantedBy=multi-user.target

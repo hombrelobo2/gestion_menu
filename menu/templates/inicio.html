@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_eleccion.html" import eleccion with context %}
+{% block cabecera %}{% with lema = aj.texto, cta = not persona or persona.estado != 'activo' %}{% include "_cabecera.html" %}{% endwith %}{% endblock %}
+{% block contenido %}
+
+{% if persona %}
+<div class="aviso {{ 'info' if persona.estado == 'activo' else 'error' }} saludo">
+  <span>👋 Hola, <b>{{ persona.nombre }}</b>:
+    {% if persona.estado == 'activo' %}estás apuntado/a. <span class="peq">{{ texto_menu(persona, corto=True) }}</span>
+    {% else %}te borraste de la comida.{% endif %}</span>
+  <span class="botones">
+    <a class="btn peq" href="{{ url_for('yo', token=persona.token) }}">{{ 'Ver o cambiar mi menú' if persona.estado == 'activo' else 'Volver a apuntarme' }}</a>
+    <a class="peq" href="{{ url_for('olvidar') }}">¿No eres {{ persona.nombre.split()[0] }}?</a></span>
+</div>
+{% endif %}
+
+{% if carta.primero or carta.segundo or carta.postre %}
+<section>
+  <div class="titulo-seccion"><h2>El menú</h2>{% if aj.precio %}<span class="precio-menu">{{ aj.precio }}</span>{% endif %}</div>
+  <div class="carta">
+    {% for k, nombre, corto in GRUPOS %}{% if carta[k] %}
+    <div class="carta-grupo">
+      <h3>{{ nombre }}</h3>
+      <ul>{% for p in carta[k] %}<li><b>{{ p.nombre }}</b>{% if p.descripcion %}<small>{{ p.descripcion }}</small>{% endif %}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}{% endfor %}
+    {% if aj.precio_incluye %}<p class="carta-pie">{{ aj.precio_incluye }}</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if aj.mostrar_apuntados and apuntados %}
+<section>
+  <div class="titulo-seccion"><h2>Ya somos {{ apuntados|length }}</h2></div>
+  <div class="apuntados">
+    {% for p in apuntados %}<span class="chip-persona">{{ nombre_corto(p.nombre) }}</span>{% endfor %}
+  </div>
+</section>
+{% elif apuntados %}
+<section class="centro"><div class="cifra-sola"><b>{{ apuntados|length }}</b><span>comensales</span></div></section>
+{% endif %}
+
+<section>
+  {% if aj.abierta and (not persona or otra or request.args.get('otra')) %}
+    <form method="post" action="{{ url_for('apuntarse') }}" class="tarjeta formulario-menu" id="apuntarse">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="text" name="web" class="trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <h3>Me apunto</h3>
+      <div class="campo">
+        <label for="nombre">Nombre y apellidos</label>
+        <input type="text" id="nombre" name="nombre" required minlength="4" maxlength="60" autocomplete="name"
+               placeholder="Ana García López" value="{{ formulario.get('nombre', '') }}">
+      </div>
+      <div class="campo">
+        <label for="telefono">Tu móvil</label>
+        <input type="tel" id="telefono" name="telefono" required maxlength="20" autocomplete="tel" inputmode="tel"
+               placeholder="600 123 456" value="{{ formulario.get('telefono', '') }}">
+        <div class="ayuda">Para mandarte por WhatsApp el recordatorio con el día y el sitio. Solo lo ven los organizadores.</div>
+      </div>
+      {{ eleccion(carta, val_de(form=formulario)) }}
+      <button class="btn grande" type="submit">🍽️ Apuntarme</button>
+    </form>
+  {% elif aj.abierta %}
+    <p class="centro peq"><a href="{{ url_for('inicio', otra=1) }}#apuntarse">¿Apuntas a otra persona desde este móvil?</a></p>
+  {% else %}
+    <div class="tarjeta centro">
+      <h3>La lista está cerrada</h3>
+      <p class="muted">Si necesitas apuntarte o cambiar algo, habla con un organizador.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Gestión Menú en Docker. Configuración en .env (copia .env.example).
+#   GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build
+# o mejor:  bash deploy/docker-actualizar.sh
+name: gestion-menu
+
+x-comun: &comun
+  image: gestion-menu:local
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    MENU_DATA: /data
+    TZ: ${TZ:-Europe/Madrid}
+    PUID: ${PUID:-1000}
+    PGID: ${PGID:-1000}
+  volumes:
+    - ${DATOS:-./datos}:/data
+
+services:
+  web:
+    <<: *comun
+    build:
+      context: .
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-}
+    container_name: gestion-menu
+    ports:
+      - "${PUERTO:-8520}:8000"
+
+  copia:
+    <<: *comun
+    container_name: gestion-menu-copia
+    depends_on: [web]
+    command: ["python", "-m", "menu.programador"]
+    healthcheck:
+      disable: true

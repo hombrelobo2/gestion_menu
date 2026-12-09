@@ -1,0 +1,48 @@
+{# Elegir menú: un plato de cada grupo, «fuera de lista» y notas.
+   val: {'primero': id, 'segundo': id, 'postre': id, 'fuera_lista': bool, 'fuera_texto': str, 'notas': str}
+   admin: enseña también los platos retirados. pre: prefijo para que los id no se repitan en la página. #}
+{% macro eleccion(carta, val, admin=False, pre='f') %}
+{% set hay_platos = carta.primero or carta.segundo or carta.postre %}
+{% for k, nombre, corto in GRUPOS %}
+  {% set opciones = carta[k]|selectattr('activo')|list if not admin else carta[k] %}
+  {% set opciones = opciones + (carta[k]|rejectattr('activo')|selectattr('id', 'equalto', val[k])|list if not admin else []) %}
+  {% if opciones %}
+  <fieldset class="grupo-platos">
+    <legend>{{ nombre }}</legend>
+    {% if admin %}
+    <label class="plato-opcion ninguno"><input type="radio" name="{{ k }}" value="" {{ 'checked' if not val[k] }}><span><b>— Ninguno —</b></span></label>
+    {% endif %}
+    {% for p in opciones %}
+    <label class="plato-opcion{{ ' retirado' if not p.activo }}">
+      <input type="radio" name="{{ k }}" value="{{ p.id }}" {{ 'checked' if val[k] == p.id }}>
+      <span><b>{{ p.nombre }}</b>{% if not p.activo %} <small class="muted">(retirado)</small>{% endif %}
+        {% if p.descripcion %}<small>{{ p.descripcion }}</small>{% endif %}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+{% endfor %}
+{% if not hay_platos %}<p class="aviso info">Todavía no hay platos en el menú.{% if admin %} Añádelos en la pestaña Menú.{% endif %}</p>{% endif %}
+
+{% if aj.permitir_fuera_lista or admin or val.fuera_lista %}
+<div class="fuera-lista" data-fuera>
+  <label class="casilla">
+    <input type="checkbox" name="fuera_lista" value="1" {{ 'checked' if val.fuera_lista }}>
+    <span><b>Menú fuera de lista</b><small>Dos primeros, dos segundos, sin postre… Cuéntanos qué quieres.</small></span>
+  </label>
+  <div class="campo fuera-detalle">
+    <label for="{{ pre }}-fuera">¿Qué quieres exactamente?</label>
+    <textarea id="{{ pre }}-fuera" name="fuera_texto" maxlength="300" rows="2"
+              placeholder="Dos primeros: ensalada y croquetas, y de postre flan">{{ val.fuera_texto }}</textarea>
+  </div>
+</div>
+{% endif %}
+
+{% if aj.pedir_notas or admin or val.notas %}
+<div class="campo">
+  <label for="{{ pre }}-notas">Alergias o intolerancias <span class="muted peq">(opcional)</span></label>
+  <textarea id="{{ pre }}-notas" name="notas" maxlength="300" rows="2" placeholder="Celíaco, sin lactosa, vegetariano…">{{ val.notas }}</textarea>
+</div>
+{% endif %}
+{% endmacro %}
+

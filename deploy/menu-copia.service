@@ -1,0 +1,17 @@
+[Unit]
+Description=Gestión Menú - copia nocturna por Telegram
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=menu
+Group=menu
+WorkingDirectory=/opt/menu
+EnvironmentFile=/etc/menu/menu.env
+ExecStart=/opt/menu/.venv/bin/python -m menu.nocturna
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/menu

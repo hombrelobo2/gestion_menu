@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_eleccion.html" import eleccion with context %}
+{% block titulo %}{{ c.nombre }} · Panel{% endblock %}
+{% block contenido %}
+<section style="max-width:640px; margin-inline:auto">
+  <p><a href="{{ url_for('admin') }}#c-{{ c.id }}">← Comensales</a></p>
+  <div class="titulo-seccion"><h2>{{ c.nombre }}</h2>
+    {% if c.estado != 'activo' %}<span class="estado rechazado">anulado</span>{% endif %}</div>
+  <p class="muted peq">Apuntado el {{ c.creado|fecha }}{% if c.modificado %} · último cambio {{ c.modificado|fecha }}{% endif %}{% if c.recordado %} · recordatorio enviado {{ c.recordado|fecha }}{% endif %}</p>
+
+  <form method="post" class="tarjeta">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="dos-col">
+      <div class="campo"><label for="nombre">Nombre y apellidos</label>
+        <input type="text" id="nombre" name="nombre" maxlength="60" required value="{{ c.nombre }}"></div>
+      <div class="campo"><label for="telefono">Móvil</label>
+        <input type="tel" id="telefono" name="telefono" maxlength="20" value="{{ c.telefono }}"></div>
+    </div>
+    {{ eleccion(carta, val_de(c=c), admin=True, pre='e') }}
+    <button class="btn bloque-movil">💾 Guardar cambios</button>
+    <p class="ayuda">Como organizador puedes cambiarlo aunque la lista esté cerrada, y elegir platos retirados.</p>
+  </form>
+
+  <div class="botones" style="margin-top:16px">
+    {% if wa_recordatorio %}<a class="btn wa" href="{{ wa_recordatorio }}" target="_blank" rel="noopener">💬 Mandarle su menú</a>{% endif %}
+    <button class="btn sec" type="button" data-copiar="{{ url_externa('yo', token=c.token) }}">🔗 Copiar su enlace</button>
+  </div>
+
+  <div class="tarjeta peligro" style="margin-top:16px">
+    <div class="botones">
+      <form method="post" {% if c.estado == 'activo' %}data-confirmar="¿Anular a {{ c.nombre }}?"{% endif %}>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        {% if c.estado == 'activo' %}<input type="hidden" name="accion" value="anular"><button class="btn fantasma">❌ Anular (no viene)</button>
+        {% else %}<input type="hidden" name="accion" value="reactivar"><button class="btn verde">↩ Recuperar</button>{% endif %}
+      </form>
+      {% if c.estado != 'activo' %}
+      <form method="post" data-confirmar="¿Borrar a {{ c.nombre }} del todo? No se puede deshacer.">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="accion" value="borrar">
+        <button class="btn rojo">🗑 Borrar del todo</button>
+      </form>
+      {% endif %}
+    </div>
+    <p class="ayuda">Anular lo saca de la comida pero conserva sus datos (se puede recuperar). Borrar solo se puede después de anular.</p>
+  </div>
+</section>
+{% endblock %}

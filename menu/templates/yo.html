@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_eleccion.html" import eleccion with context %}
+{% block titulo %}Mi menú · {{ aj.titulo }}{% endblock %}
+{% block cabecera %}{% with titulo = 'Mi menú', lema = None, cta = False %}{% include "_cabecera.html" %}{% endwith %}{% endblock %}
+{% block contenido %}
+
+{% if nuevo %}
+<div class="aviso ok" style="margin-top:18px">✅ ¡Apuntado/a! Guarda este enlace: con él puedes cambiar tu menú mientras la lista esté abierta.</div>
+{% endif %}
+
+<section>
+  <div class="ticket{{ ' anulado' if persona.estado != 'activo' }}">
+    <div class="izq">
+      <div class="adorno">{{ aj.titulo }}</div>
+      <div class="nombre">{{ persona.nombre }}</div>
+      {% if persona.estado == 'activo' %}
+      <ul class="mi-menu">
+        {% for k, nombre, corto in GRUPOS %}{% if persona[k] %}<li><span>{{ nombre[:-1] }}</span><b>{{ persona[k] }}</b></li>{% endif %}{% endfor %}
+        {% if persona.fuera_lista %}<li class="fuera"><span>Fuera de lista</span><b>{{ persona.fuera_texto }}</b></li>{% endif %}
+        {% if persona.notas %}<li><span>⚠️ Notas</span><b>{{ persona.notas }}</b></li>{% endif %}
+      </ul>
+      {% else %}
+      <p style="margin:.6em 0 0">❌ Te has borrado de la comida.</p>
+      {% endif %}
+    </div>
+    <div class="der">
+      {% if persona.estado == 'activo' %}<div><div class="grande">🍽️</div><div class="peq">apuntado/a</div></div>
+      {% else %}<div><div class="grande">✕</div><div class="peq">borrado/a</div></div>{% endif %}
+    </div>
+  </div>
+</section>
+
+{% if aj.cuando or aj.lugar %}
+<section>
+  <div class="tarjeta">
+    <dl class="datos-regalo">
+      {% if aj.cuando %}<div><dt>📅 Cuándo</dt><dd>{{ aj.cuando }}</dd></div>{% endif %}
+      {% if aj.lugar %}<div><dt>📍 Dónde</dt><dd>{% if aj.mapa %}<a href="{{ aj.mapa }}" target="_blank" rel="noopener">{{ aj.lugar }}</a>{% else %}{{ aj.lugar }}{% endif %}</dd></div>{% endif %}
+      {% if aj.precio %}<div><dt>💶 Precio</dt><dd>{{ aj.precio }}</dd></div>{% endif %}
+    </dl>
+    {% if aj.precio_incluye %}<p class="ayuda" style="margin:8px 0 0">{{ aj.precio_incluye }}</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if persona.estado == 'activo' and aj.abierta %}
+<section id="cambiar">
+  <details class="tarjeta plegable" {{ 'open' if editar }}>
+    <summary>✏️ Cambiar mi menú</summary>
+    <form method="post" action="{{ url_for('yo_cambiar', token=persona.token) }}" style="margin-top:14px">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      {{ eleccion(carta, val_de(c=persona), pre='c') }}
+      <button class="btn bloque-movil">💾 Guardar cambios</button>
+    </form>
+  </details>
+</section>
+{% elif persona.estado == 'activo' %}
+<p class="ayuda centro">La lista está cerrada: para cambiar algo, habla con un organizador.</p>
+{% endif %}
+
+<section>
+  <div class="tarjeta">
+    <h3>Guarda tu enlace</h3>
+    <p class="muted">Con él vuelves aquí desde cualquier móvil. No lo compartas.</p>
+    <div class="dato" style="margin-bottom:12px"><div style="min-width:0"><small>Tu enlace</small><b class="peq" style="font-weight:600">{{ enlace }}</b></div></div>
+    <div class="botones">
+      <button class="btn oro" type="button" data-copiar="{{ enlace }}">Copiar enlace</button>
+      <button class="btn sec" type="button" data-compartir="{{ enlace }}" data-texto="Mi menú en {{ aj.titulo }}:">Guardármelo en WhatsApp</button>
+    </div>
+  </div>
+</section>
+
+{% if aj.abierta %}
+<section class="centro">
+  {% if persona.estado == 'activo' %}
+  <form method="post" action="{{ url_for('yo_anular', token=persona.token) }}" data-confirmar="¿Seguro que ya no vienes a la comida?">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn fantasma peq">No puedo ir: borrarme</button>
+  </form>
+  {% else %}
+  <form method="post" action="{{ url_for('yo_reactivar', token=persona.token) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn grande">🍽️ Volver a apuntarme</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

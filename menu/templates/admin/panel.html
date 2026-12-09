@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_eleccion.html" import eleccion with context %}
+{% block titulo %}Comensales · Panel{% endblock %}
+{% block contenido %}
+<section>
+  <div class="cifras cifras-4">
+    <div class="cifra"><b>{{ activos }}</b><span>comensales</span></div>
+    <div class="cifra"><b>{{ fuera }}</b><span>fuera de lista</span></div>
+    <div class="cifra"><b>{{ con_notas }}</b><span>con alergias/notas</span></div>
+    <div class="cifra"><b>{{ anulados }}</b><span>anulados</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="tarjeta estado-inscripcion">
+    <div>
+      {% if aj.abierta %}<b>🟢 Lista abierta</b>{% if aj.cierre_txt and aj.cierre_auto == '1' %} <span class="muted peq">· se cierra sola el {{ aj.cierre_txt }}</span>{% endif %}
+      {% else %}<b>🔒 Lista cerrada</b>{% if aj.cerrada_auto %} <span class="muted peq">(automáticamente, {{ aj.cierre_txt }})</span>{% endif %}{% endif %}
+    </div>
+    <div class="botones acciones-pagina">
+      <form method="post" action="{{ url_for('admin_estado') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="valor" value="{{ 'cerrada' if aj.abierta else 'abierta' }}">
+        <button class="btn {{ 'sec' if aj.abierta else 'verde' }}">{{ '🔒 Cerrar lista' if aj.abierta else '🔓 Reabrir lista' }}</button>
+      </form>
+      <a class="btn oro" href="{{ url_for('admin_menu') }}#resumen">📋 Resumen</a>
+      <a class="btn sec" href="{{ url_for('admin_csv') }}">⬇️ CSV</a>
+    </div>
+  </div>
+</section>
+
+<section id="alta" style="scroll-margin-top:120px">
+  <details class="tarjeta plegable">
+    <summary>➕ Apuntar a alguien a mano</summary>
+    <form method="post" action="{{ url_for('admin_alta') }}" style="margin-top:14px">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="dos-col">
+        <div class="campo"><label for="nombre-nuevo">Nombre y apellidos</label>
+          <input type="text" id="nombre-nuevo" name="nombre" maxlength="60" required placeholder="Ana García López"></div>
+        <div class="campo"><label for="tel-manual">Móvil</label>
+          <input type="tel" id="tel-manual" name="telefono" maxlength="20" placeholder="600 123 456"></div>
+      </div>
+      {{ eleccion(carta, val_de(), admin=True, pre='alta') }}
+      <button class="btn">Añadir</button>
+    </form>
+  </details>
+</section>
+
+<section id="comensales" style="scroll-margin-top:120px">
+  <div class="titulo-seccion"><h2>Comensales</h2></div>
+  <div class="pestanas-filtro">
+    {% for v, t in [('activo', 'Apuntados'), ('anulado', 'Anulados'), ('todos', 'Todos')] %}
+    <a href="{{ url_for('admin', ver=v) }}#comensales" class="{{ 'activo' if filtro == v }}">{{ t }}</a>
+    {% endfor %}
+  </div>
+  <ul class="lista-comensales">
+    {% for c in comensales %}
+    <li id="c-{{ c.id }}" class="{{ 'anulado' if c.estado != 'activo' }}">
+      <div class="que">
+        <div class="fila-nombre"><b>{{ c.nombre }}</b>
+          {% if c.estado != 'activo' %}<span class="estado rechazado">anulado</span>{% endif %}
+          {% if c.fuera_lista %}<span class="estado pendiente">fuera de lista</span>{% endif %}</div>
+        <div class="peq muted">{{ c.telefono or 'sin móvil' }}</div>
+        <div class="peq">{{ texto_menu(c, corto=True) or '— sin menú —' }}</div>
+        {% if c.notas %}<div class="peq nota">⚠️ {{ c.notas }}</div>{% endif %}
+        {% if c.nombre.casefold() in repetidos %}<div class="repetido">⚠ Nombre repetido: ¿es la misma persona?</div>{% endif %}
+        {% if compartido[c.id] %}<div class="compartido">📱 Comparte móvil con {{ compartido[c.id]|join(', ') }}</div>{% endif %}
+        {% if not telefono_wa(c.telefono) %}<div class="repetido">⚠ Sin móvil válido: no le llegará el recordatorio</div>{% endif %}
+      </div>
+      <div class="acciones-comensal">
+        <a class="btn sec peq" href="{{ url_for('admin_comensal', pid=c.id) }}">✏️ Modificar</a>
+        {% set w = wa_enlace_personal(c) %}
+        {% if w and c.estado == 'activo' %}<a class="btn wa peq" href="{{ w }}" target="_blank" rel="noopener" title="Mandarle su enlace">💬</a>{% endif %}
+        <form method="post" action="{{ url_for('admin_comensal', pid=c.id) }}"
+              {% if c.estado == 'activo' %}data-confirmar="¿Anular a {{ c.nombre }}? Dejará de contar para la comida."{% endif %}>
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="volver" value="{{ url_for('admin', ver=filtro) }}#comensales">
+          {% if c.estado == 'activo' %}<input type="hidden" name="accion" value="anular"><button class="btn fantasma peq">Anular</button>
+          {% else %}<input type="hidden" name="accion" value="reactivar"><button class="btn verde peq">Recuperar</button>{% endif %}
+        </form>
+      </div>
+    </li>
+    {% else %}
+    <li class="centro muted" style="padding:30px; display:block">
+      {% if filtro == 'activo' %}Aún no se ha apuntado nadie. Manda el enlace de la web por WhatsApp.{% else %}Nadie en esta lista.{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

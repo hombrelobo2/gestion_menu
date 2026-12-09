@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Avisos · Panel{% endblock %}
+{% block contenido %}
+<section>
+  <div class="titulo-seccion"><h2>💬 Recordatorios por WhatsApp</h2><span class="muted peq">{{ enviados }}/{{ comensales|length }} enviados</span></div>
+  {% if not aj.cuando or not aj.lugar %}
+  <div class="aviso info">Antes de mandarlos, pon {% if not aj.cuando %}el <b>día y la hora</b>{% endif %}{% if not aj.cuando and not aj.lugar %} y {% endif %}{% if not aj.lugar %}el <b>lugar</b>{% endif %}
+    de la comida en <a href="{{ url_for('admin_ajustes') }}">Ajustes</a>.</div>
+  {% endif %}
+  <div class="tarjeta">
+    <p class="muted peq">Pulsa 💬 en cada persona: se abre WhatsApp con el recordatorio ya escrito (día, lugar con mapa, su menú y su enlace para cambiarlo) y solo tienes que darle a enviar.</p>
+    {% if ejemplo %}
+    <details class="plegable"><summary class="peq">👀 Ver cómo queda el mensaje</summary>
+      <pre class="ejemplo-wa">{{ ejemplo }}</pre></details>
+    {% endif %}
+    <ul class="lista-compras lista-envios">
+      {% for c in comensales %}
+      <li id="p-{{ c.id }}">
+        <div class="que">
+          <b>{{ c.nombre }}</b>
+          <div class="peq muted">{{ c.telefono or 'sin móvil' }}{% if compartido[c.id] %} · 📱 compartido con {{ compartido[c.id]|join(', ') }}{% endif %}
+            {% if c.recordado %} · <span class="estado confirmado">✓ enviado {{ c.recordado|fecha }}</span>{% endif %}</div>
+        </div>
+        {% if telefono_wa(c.telefono) %}
+        <form method="post" action="{{ url_for('admin_recordar', pid=c.id) }}" target="_blank" data-enviado>
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="btn wa peq">💬 {{ 'Reenviar' if c.recordado else 'Enviar' }}</button>
+        </form>
+        {% else %}<a class="btn sec peq" href="{{ url_for('admin_comensal', pid=c.id) }}">Poner móvil</a>{% endif %}
+      </li>
+      {% else %}
+      <li class="centro muted" style="display:block; padding:20px">No hay nadie apuntado.</li>
+      {% endfor %}
+    </ul>
+    {% if enviados %}
+    <form method="post" action="{{ url_for('admin_recordatorios_reiniciar') }}" style="margin-top:12px"
+          data-confirmar="¿Quitar todas las marcas de «enviado» para mandar otra ronda?">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn fantasma peq">↺ Empezar otra ronda de recordatorios</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

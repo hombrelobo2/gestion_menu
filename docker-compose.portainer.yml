@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Gestión Menú para Portainer (Stacks → Add stack → Web editor, o Repository con este archivo).
+# La imagen se construye directamente desde GitHub: no hace falta clonar nada.
+# Cambia solo lo marcado con  <-- CAMBIA
+#
+# Variables opcionales en «Environment variables» de Portainer:
+#   MENU_ADMIN_PASSWORD   contraseña de /admin (si no la pones, se genera y sale en el registro del contenedor «gestion-menu»)
+
+x-menu: &menu
+  build:
+    context: https://github.com/hombrelobo2/gestion_menu.git#main
+  image: gestion-menu:local
+  pull_policy: build            # construir siempre, nunca buscar en Docker Hub
+  restart: unless-stopped
+  environment:
+    TZ: Europe/Madrid
+    PUID: "1000"
+    PGID: "1000"
+    MENU_DATA: /data
+    MENU_ADMIN_PASSWORD: ${MENU_ADMIN_PASSWORD:-}
+    MENU_BASE_URL: https://menu.net2wolf.uk           # <-- CAMBIA: dominio público (va en los enlaces de WhatsApp)
+    MENU_COOKIE_SECURE: "1"                            # 0 solo para probar por http://IP:puerto (con 1 el login por IP falla)
+    MENU_COPIA_HORA: "03:20"
+  volumes:
+    - gestion-menu-datos:/data
+
+services:
+  web:
+    <<: *menu
+    container_name: gestion-menu
+    ports:
+      - "8520:8000"                                     # <-- CAMBIA el de la izquierda si 8520 está ocupado
+
+  copia:
+    <<: *menu
+    container_name: gestion-menu-copia
+    depends_on: [web]
+    command: ["python", "-m", "menu.programador"]
+    healthcheck:
+      disable: true
+
+volumes:
+  gestion-menu-datos:

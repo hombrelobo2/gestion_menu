@@ -1,0 +1,32 @@
+<header class="cabecera">
+  <div class="contenedor">
+    <div class="adorno">Comida de grupo</div>
+    <h1>{{ titulo or aj.titulo }}</h1>
+    {% if lema %}<p class="lema">{{ lema }}</p>{% endif %}
+    <div class="chips">
+      {% if aj.abierta %}<span class="chip ok"><span class="punto"></span> Lista abierta</span>
+      {% else %}<span class="chip cerrada"><span class="punto"></span> Lista cerrada</span>{% endif %}
+      {% if aj.precio %}<span class="chip">💶 {{ aj.precio }}</span>{% endif %}
+      {% if aj.cuando %}<span class="chip">📅 {{ aj.cuando }}</span>{% endif %}
+      {% if aj.lugar %}{% if aj.mapa %}<a class="chip" href="{{ aj.mapa }}" target="_blank" rel="noopener">📍 {{ aj.lugar }}</a>{% else %}<span class="chip">📍 {{ aj.lugar }}</span>{% endif %}{% endif %}
+    </div>
+    {% if aj.cuenta and not (aj.cuenta.tipo == 'cierre' and not aj.abierta and aj.cuenta.restante > 0) %}
+    {% set r = aj.cuenta.restante %}
+    <div class="cuenta-atras" data-restante="{{ r }}" data-fin="{{ aj.cuenta.fin }}" title="{{ aj.cuenta.cuando }}">
+      {% if r > 0 %}
+      <div class="cuenta-titulo">⏳ Faltan {{ aj.cuenta.texto }}</div>
+      <div class="cuenta-casillas">
+        <div><b data-u="d">{{ r // 86400 }}</b><span>días</span></div>
+        <div><b data-u="h">{{ '%02d'|format(r % 86400 // 3600) }}</b><span>horas</span></div>
+        <div><b data-u="m">{{ '%02d'|format(r % 3600 // 60) }}</b><span>min</span></div>
+        <div><b data-u="s">{{ '%02d'|format(r % 60) }}</b><span>seg</span></div>
+      </div>
+      <div class="cuenta-cuando">{{ aj.cuenta.cuando }}</div>
+      {% else %}
+      <div class="cuenta-titulo fin">{{ aj.cuenta.fin }}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if cta and aj.abierta %}<div class="cta"><a class="btn" href="#apuntarse">🍽️ Me apunto</a></div>{% endif %}
+  </div>
+</header>
