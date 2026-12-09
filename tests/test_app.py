@@ -132,12 +132,19 @@ def test_flujo_completo():
     assert "Crema de calabaza" not in c.get("/admin/menu").text
     c.post("/admin/menu", data={"_csrf": tok, "accion": "recuperar", "pid": pl["Merluza en salsa verde"]})
 
-    # --- resumen para el restaurante
-    r = c.get("/admin/menu")
-    assert "3 comensales" in r.text
-    texto = re.search(r'data-copiar="([^"]*)"', r.text).group(1)
-    assert "Comensales: 3" in texto and "2 × Croquetas caseras" in texto and "1 × Solomillo" in texto
-    assert "Luis Pérez: Dos primeros: croquetas y ensalada" in texto and "Ana García López: Celíaca" in texto
+    # --- comanda para el restaurante
+    assert "3 comensales" in c.get("/admin/menu").text
+    r = c.get("/admin/comanda")
+    assert r.status_code == 200 and "Comanda para el restaurante" not in r.text
+    texto = _html(re.search(r'data-copiar="([^"]*)"', r.text).group(1))
+    assert "*Comanda · Comida de Navidad*" in texto and "📍 Restaurante El Puerto" in texto and "*3 comensales*" in texto
+    assert "2 × Croquetas caseras" in texto and "1 × Solomillo" in texto and "*PRIMEROS*" in texto
+    assert "1 × sin segundo de la lista (ver abajo)" in texto
+    assert "• Luis Pérez: Dos primeros: croquetas y ensalada" in texto and "• Ana García López: Celíaca" in texto
+    # sin contactos guardados: WhatsApp para elegir contacto
+    r = c.post("/admin/comanda/enviar", data={"_csrf": tok, "contacto": "otro"})
+    assert r.headers["Location"].startswith("https://wa.me/?text=") and "3 comensales" in unquote(r.headers["Location"])
+    assert "a otro contacto" in c.get("/admin/comanda").text
 
     # --- admin: alta manual, modificar, anular
     c.post("/admin/alta", data={"_csrf": tok, "nombre": "Juan Moreno", "telefono": "666 777 888",
@@ -154,8 +161,8 @@ def test_flujo_completo():
     assert "anulado/a" in r.text
     assert "Ya somos 3" in app.test_client().get("/").text
     assert "Luis Pérez" in c.get("/admin?ver=anulado").text and "Luis Pérez" not in c.get("/admin").text
-    texto = re.search(r'data-copiar="([^"]*)"', c.get("/admin/menu").text).group(1)
-    assert "Comensales: 3" in texto and "Luis" not in texto
+    texto = _html(re.search(r'data-copiar="([^"]*)"', c.get("/admin/comanda").text).group(1))
+    assert "*3 comensales*" in texto and "Luis" not in texto            # los anulados no cuentan
     # su página dice que está borrado y puede volver
     r = l.get(f"/yo/{luis}")
     assert "Te has borrado" in r.text and "Volver a apuntarme" in r.text
@@ -221,6 +228,31 @@ def test_flujo_completo():
     assert "Comida de Navidad" in r.text and "35 €" in r.text and "Restaurante El Puerto" in r.text
     assert m.get(f"/yo/{ana}").status_code == 404
 
+    # --- contactos para la comanda (en Ajustes) y envío directo
+    ajustes = {"_csrf": tok, "titulo": "Comida de Navidad", "precio": "35 €", "lugar": "Restaurante El Puerto",
+               "permitir_fuera_lista": "1", "pedir_notas": "1", "cierre_auto": "1"}
+    r = c.post("/admin/ajustes", data={**ajustes, "contacto_nombre": ["Restaurante El Puerto", "Marta (organiza)", "Solo nombre", ""],
+                                       "contacto_tel": ["944 123 456", "622333444", "", ""]}, follow_redirects=True)
+    assert "Contacto incompleto (Solo nombre)" in r.text
+    r = c.get("/admin/comanda")
+    assert "Restaurante El Puerto" in r.text and "Marta (organiza)" in r.text and "Solo nombre" not in r.text
+    t5 = _csrf(r.text)
+    c2 = app.test_client()   # (otro cliente sin sesión no puede)
+    assert c2.post("/admin/comanda/enviar", data={"contacto": "0"}).status_code == 400
+    m2 = app.test_client(); tt = _csrf(m2.get("/").text)
+    m2.post("/apuntarse", data={"_csrf": tt, "nombre": "Nueva Persona", "telefono": "655000111", "fuera_lista": "1",
+                                 "fuera_texto": "Solo paella"})
+    r = c.post("/admin/comanda/enviar", data={"_csrf": t5, "contacto": "1"})
+    assert r.headers["Location"].startswith("https://wa.me/34622333444?text=")
+    r = c.post("/admin/comanda/enviar", data={"_csrf": t5, "contacto": "0"})
+    assert r.headers["Location"].startswith("https://wa.me/34944123456?text=")
+    assert "*1 comensal*" in unquote(r.headers["Location"]) and "Solo paella" in unquote(r.headers["Location"])
+    assert "Restaurante El Puerto" in c.get("/admin/comanda").text.split("Última vez")[1][:200]
+    # quitar un contacto: se borra su fila
+    c.post("/admin/ajustes", data={**ajustes, "contacto_nombre": ["", "Marta (organiza)"], "contacto_tel": ["", "622333444"]})
+    r = c.get("/admin/comanda")
+    assert 'value="0"' in r.text and "944 123 456" not in r.text
+
     # Docker: hora de la copia nocturna
     from datetime import datetime as _d
     from menu import programador
@@ -229,6 +261,11 @@ def test_flujo_completo():
     assert programador.siguiente(_d(2026, 12, 8, 2, 0), 3, 20) == _d(2026, 12, 8, 3, 20)
     assert programador.siguiente(_d(2026, 12, 8, 3, 20), 3, 20) == _d(2026, 12, 9, 3, 20)
     print("OK")
+
+
+def _html(t):
+    import html
+    return html.unescape(t)
 
 
 def _personas(app):

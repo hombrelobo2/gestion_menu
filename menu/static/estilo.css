@@ -430,3 +430,23 @@ a.chip:hover { background: rgba(255,255,255,.22); }
 .tarjeta > .datos-regalo:first-child { border-top: 0; padding-top: 0; }
 .datos-regalo dt { white-space: nowrap; }
 .ejemplo-wa { overflow-wrap: anywhere; }
+
+/* Comanda */
+.enlace-comanda { display: flex; gap: 14px; align-items: center; text-decoration: none; color: inherit; }
+.enlace-comanda .ico { font-size: 2rem; }
+.enlace-comanda small { display: block; color: var(--suave); font-size: .88rem; }
+.enlace-comanda .flecha { margin-left: auto; font-size: 1.4rem; color: var(--vino); }
+.comanda-cabecera { text-align: center; border-bottom: 2px dashed var(--linea); padding-bottom: 14px; margin-bottom: 6px; }
+.comanda-cabecera h2 { margin: 2px 0 6px; }
+.adorno-comanda { text-transform: uppercase; letter-spacing: .2em; font-size: .78rem; color: var(--oro); font-weight: 700; }
+.total-comensales { margin-top: 10px; font-size: 1.05rem; }
+.total-comensales b { font-family: var(--serif); font-size: 1.8rem; color: var(--vino); }
+.lista-contactos { margin-bottom: 12px; }
+.filas-contacto { display: grid; gap: 8px; margin-bottom: 8px; }
+.fila-contacto { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+.fila-contacto input { min-width: 0; }
+@media print {
+  .barra, .pie, .no-imprimir, .avisos { display: none !important; }
+  body { background: #fff; }
+  .hoja-comanda { box-shadow: none; border: 0; }
+}

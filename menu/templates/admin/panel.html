@@ -23,7 +23,7 @@
         <input type="hidden" name="valor" value="{{ 'cerrada' if aj.abierta else 'abierta' }}">
         <button class="btn {{ 'sec' if aj.abierta else 'verde' }}">{{ '🔒 Cerrar lista' if aj.abierta else '🔓 Reabrir lista' }}</button>
       </form>
-      <a class="btn oro" href="{{ url_for('admin_menu') }}#resumen">📋 Resumen</a>
+      <a class="btn oro" href="{{ url_for('admin_comanda') }}">📋 Comanda</a>
       <a class="btn sec" href="{{ url_for('admin_csv') }}">⬇️ CSV</a>
     </div>
   </div>

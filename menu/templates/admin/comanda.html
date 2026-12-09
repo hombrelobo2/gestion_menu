@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block titulo %}Comanda · {{ aj.titulo }}{% endblock %}
+{% block contenido %}
+<section class="comanda" style="max-width:640px; margin-inline:auto">
+  <p class="no-imprimir"><a href="{{ url_for('admin_menu') }}">← Menú</a></p>
+
+  <div class="tarjeta hoja-comanda">
+    <div class="comanda-cabecera">
+      <div class="adorno-comanda">Comanda</div>
+      <h2>{{ aj.titulo }}</h2>
+      {% if aj.cuando %}<div>📅 {{ aj.cuando }}</div>{% endif %}
+      {% if aj.lugar %}<div>📍 {{ aj.lugar }}</div>{% endif %}
+      <div class="total-comensales"><b>{{ resumen.total }}</b> comensal{{ "es" if resumen.total != 1 }}</div>
+    </div>
+
+    {% for k, nombre, corto in GRUPOS %}
+    {% set filas = resumen.por[k]|selectattr('n')|list %}
+    {% if filas or (resumen.sin[k] and resumen.sin[k] != resumen.total) %}
+    <h3 class="resumen-grupo">{{ nombre }}</h3>
+    <ul class="resumen-lista">
+      {% for x in filas %}<li><b>{{ x.n }}</b><span>{{ x.nombre }}</span></li>{% endfor %}
+      {% if resumen.sin[k] and resumen.sin[k] != resumen.total %}<li class="cero"><b>{{ resumen.sin[k] }}</b><span class="muted">sin {{ nombre[:-1]|lower }} de la lista (ver abajo)</span></li>{% endif %}
+    </ul>
+    {% endif %}
+    {% endfor %}
+    {% if not resumen.total %}<p class="muted centro">Todavía no hay comensales.</p>{% endif %}
+
+    {% if resumen.fuera %}
+    <h3 class="resumen-grupo">Fuera de lista</h3>
+    <ul class="resumen-texto">{% for f in resumen.fuera %}<li><b>{{ f.nombre }}:</b> {{ f.fuera_texto }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if resumen.notas %}
+    <h3 class="resumen-grupo">⚠️ Alergias e intolerancias</h3>
+    <ul class="resumen-texto">{% for n in resumen.notas %}<li><b>{{ n.nombre }}:</b> {{ n.notas }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+
+  <div class="tarjeta no-imprimir" style="margin-top:16px" id="enviar">
+    <h3>💬 Enviar la comanda por WhatsApp</h3>
+    {% if enviada %}<p class="ayuda" style="margin-top:-4px">Última vez: <b>{{ enviada.cuando|fecha }}</b> a {{ enviada.a }}.</p>{% endif %}
+    <form method="post" action="{{ url_for('admin_comanda_enviar') }}" target="_blank">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      {% if aj.lista_contactos %}
+      <div class="lista-contactos" role="radiogroup" aria-label="A quién se la mandas">
+        {% for c in aj.lista_contactos %}
+        <label class="plato-opcion"><input type="radio" name="contacto" value="{{ loop.index0 }}" {{ 'checked' if loop.first }}>
+          <span><b>{{ c.nombre }}</b><small>{{ c.tel }}</small></span></label>
+        {% endfor %}
+        <label class="plato-opcion"><input type="radio" name="contacto" value="otro">
+          <span><b>Otro contacto</b><small>Lo eliges en WhatsApp</small></span></label>
+      </div>
+      {% else %}
+      <input type="hidden" name="contacto" value="otro">
+      <p class="ayuda">Guarda el contacto del restaurante (y de quien quieras) en <a href="{{ url_for('admin_ajustes') }}#contactos">Ajustes → Contactos para la comanda</a> y aquí podrás mandársela con un toque. Mientras, se abre WhatsApp para que elijas el contacto.</p>
+      {% endif %}
+      <button class="btn wa grande" {{ 'disabled' if not resumen.total }}>💬 Enviar comanda</button>
+    </form>
+    <div class="botones" style="margin-top:12px">
+      <button class="btn oro" type="button" data-copiar="{{ texto }}">📋 Copiar texto</button>
+      <button class="btn sec" type="button" onclick="window.print()">🖨️ Imprimir / PDF</button>
+    </div>
+    <details class="plegable" style="margin-top:12px"><summary class="peq">👀 Ver el mensaje</summary>
+      <pre class="ejemplo-wa">{{ texto }}</pre></details>
+    <p class="ayuda">Cuenta solo a los apuntados (no a los anulados). Si alguien cambia su menú después, vuelve a enviarla.</p>
+  </div>
+</section>
+{% endblock %}

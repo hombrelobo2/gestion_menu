@@ -22,7 +22,7 @@
     </div>
     <div class="contenedor pestanas-admin">
       <a href="{{ url_for('admin') }}" class="{{ 'activo' if ep in ('admin', 'admin_comensal') }}"><span>👥</span>Comensales</a>
-      <a href="{{ url_for('admin_menu') }}" class="{{ 'activo' if ep == 'admin_menu' }}"><span>🍽️</span>Menú</a>
+      <a href="{{ url_for('admin_menu') }}" class="{{ 'activo' if ep in ('admin_menu', 'admin_comanda') }}"><span>🍽️</span>Menú</a>
       <a href="{{ url_for('admin_recordatorios') }}" class="{{ 'activo' if ep == 'admin_recordatorios' }}"><span>💬</span>Avisos</a>
       <a href="{{ url_for('admin_ajustes') }}" class="{{ 'activo' if ep == 'admin_ajustes' }}"><span>⚙️</span>Ajustes</a>
     </div>

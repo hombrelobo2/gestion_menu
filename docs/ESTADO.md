@@ -4,7 +4,7 @@ Comensales de la comida de un grupo desde el móvil: la gente se apunta con nomb
 
 - **Repo:** https://github.com/hombrelobo2/gestion_menu (rama `main`, **público**, GPL-3.0, «Code por Hombrelobo»)
 - **Origen:** fork de Amigo Invidente 1.3.0 (`43bdb76`), que a su vez viene de CestaOLA: misma estética, CSRF, cookie de persona, cuenta atrás, cierre automático, Telegram, copias, empezar de cero y Docker.
-- **Versión actual:** 1.0.0
+- **Versión actual:** 1.1.0
 
 ---
 
@@ -54,18 +54,20 @@ menu/telegram.py    avisos (alta, cambio, baja), detectar chats, envío de la co
 menu/copias.py      exportar/importar .zip (la BD), copia previa, huella de cambios
 menu/nocturna.py    copia nocturna por Telegram;  menu/programador.py: la lanza a su hora en Docker
 menu/templates/     base, _cabecera, _eleccion (macro de elegir menú, con context), inicio, yo, error,
-                    admin/{login, panel (comensales), comensal (modificar), menu (platos + resumen), recordatorios, ajustes}
+                    admin/{login, panel (comensales), comensal (modificar), menu (platos), comanda, recordatorios, ajustes}
 menu/static/        estilo.css (familia CestaOLA, terracota de protagonista), app.js
 deploy/, docker/, Dockerfile, docker-compose*.yml, .env.example    (como en Amigo Invidente)
 tests/test_app.py   prueba de extremo a extremo
 ```
 
 ### Modelo de datos
-- `ajustes`: título, texto, `precio`, `precio_incluye`, `fecha_comida` (texto libre opcional), `comida_dt`, `lugar`, `direccion` (dirección o enlace de mapas), `cuenta_atras` (no|cierre|comida), `cierre_dt`, `cierre_auto`, `estado` (abierta|cerrada), `mostrar_apuntados`, `permitir_fuera_lista`, `pedir_notas`, `telegram_*`.
+- `ajustes`: título, texto, `precio`, `precio_incluye`, `fecha_comida` (texto libre opcional), `comida_dt`, `lugar`, `direccion` (dirección o enlace de mapas), `cuenta_atras` (no|cierre|comida), `cierre_dt`, `cierre_auto`, `estado` (abierta|cerrada), `mostrar_apuntados`, `permitir_fuera_lista`, `pedir_notas`, `contactos` (JSON `[{nombre, tel}]`, para la comanda), `comanda_enviada` (`fecha|nombre`), `telegram_*`.
 - `platos(id, grupo primero|segundo|postre, nombre, descripcion, orden, activo)`.
 - `personas(id, nombre, token, telefono, primero_id, segundo_id, postre_id, fuera_lista, fuera_texto, notas, estado activo|anulado, recordado, creado, modificado)`.
 
 ## Decisiones
+
+- **Comanda** (1.1.0, `/admin/comanda`, desde Menú y Comensales): totales por plato («5 × Paella»), los que no tienen plato de un grupo («1 × sin segundo de la lista, ver abajo»), fuera de lista y alergias; solo cuenta a los apuntados. Se manda por WhatsApp **al contacto elegido** de los guardados en *Ajustes → Contactos para la comanda* (restaurante, organizadores…) o a «Otro contacto» (se elige en WhatsApp). También copiar e imprimir/PDF (estilo de impresión sin barra ni botones). Queda anotado cuándo y a quién se mandó la última.
 
 - **Elección:** sin «fuera de lista» hay que elegir uno de cada grupo que tenga platos. Con «fuera de lista» hay que explicarlo y los platos marcados son opcionales. Se comprueba en el servidor que cada plato es de su grupo.
 - **Organizador:** puede modificar a cualquiera aunque la lista esté cerrada, elegir platos retirados y dejar grupos en «— Ninguno —».
@@ -84,10 +86,10 @@ Todo en español; móvil primero; versión en `VERSION` y en cada commit («1.0.
 
 - Confirmar el dominio y ponerlo en `docker-compose.portainer.yml` y en el NPM.
 - Precio distinto por persona (niños, menú especial) o cobro, como en CestaOLA (Bizum/en mano), si hiciera falta.
-- PDF imprimible del resumen para el restaurante.
 
 ## Historial
 
 | Versión | Cambio |
 |---|---|
 | 1.0.0 | Fork de Amigo Invidente: menú por grupos, elección con «fuera de lista», modificar/anular desde admin, resumen para el restaurante, recordatorios por WhatsApp con día y lugar, Docker (8520) y systemd (8002) |
+| 1.1.0 | Comanda para el restaurante con totales por plato; envío por WhatsApp a un contacto guardado; imprimir |

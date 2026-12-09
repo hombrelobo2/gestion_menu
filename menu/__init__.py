@@ -4,6 +4,7 @@
 import csv
 import hmac
 import io
+import json
 import os
 import re
 import secrets
@@ -556,30 +557,62 @@ def create_app(test_config=None):
             db.commit()
             p = D.plato(pid) if pid else None
             return redirect(url_for("admin_menu") + (f"#p-{pid}" if p else ""))
-        resumen = D.resumen()
-        return render_template("admin/menu.html", carta=D.platos_por_grupo(solo_activos=False), resumen=resumen,
-                               texto_resumen=texto_resumen(resumen))
+        return render_template("admin/menu.html", carta=D.platos_por_grupo(solo_activos=False), resumen=D.resumen())
 
-    def texto_resumen(r):
-        """El resumen para mandar al restaurante (WhatsApp o copiar)."""
+    def texto_comanda(r):
+        """La comanda para el restaurante: totales por plato («5 × Paella»), fuera de lista y alergias."""
         a = aj()
-        lineas = [f"*{a['titulo']}*" + (f" · {a['cuando']}" if a["cuando"] else ""), f"Comensales: {r['total']}", ""]
+        lineas = [f"🍽️ *Comanda · {a['titulo']}*"]
+        if a["cuando"]:
+            lineas.append(f"📅 {a['cuando']}")
+        if a["lugar"]:
+            lineas.append(f"📍 {a['lugar']}")
+        lineas += [f"👥 *{r['total']} comensal{'es' if r['total'] != 1 else ''}*", ""]
         for k, nombre, _ in D.GRUPOS:
             filas = [x for x in r["por"][k] if x["n"]]
-            if filas or r["sin"][k]:
-                lineas.append(f"*{nombre}*")
-                lineas += [f"  {x['n']} × {x['nombre']}" for x in filas]
+            if filas or (r["sin"][k] and r["sin"][k] != r["total"]):
+                lineas.append(f"*{nombre.upper()}*")
+                lineas += [f"{x['n']} × {x['nombre']}" for x in filas]
                 if r["sin"][k] and r["sin"][k] != r["total"]:
-                    lineas.append(f"  {r['sin'][k]} × (sin elegir / ver fuera de lista)")
+                    lineas.append(f"{r['sin'][k]} × sin {nombre[:-1].lower()} de la lista (ver abajo)")
                 lineas.append("")
         if r["fuera"]:
-            lineas.append("*Fuera de lista*")
-            lineas += [f"  {f['nombre']}: {f['fuera_texto']}" for f in r["fuera"]]
+            lineas.append("*FUERA DE LISTA*")
+            lineas += [f"• {f['nombre']}: {f['fuera_texto']}" for f in r["fuera"]]
             lineas.append("")
         if r["notas"]:
-            lineas.append("*Alergias / notas*")
-            lineas += [f"  {n['nombre']}: {n['notas']}" for n in r["notas"]]
+            lineas.append("*⚠️ ALERGIAS E INTOLERANCIAS*")
+            lineas += [f"• {n['nombre']}: {n['notas']}" for n in r["notas"]]
         return "\n".join(lineas).strip()
+
+    @app.get("/admin/comanda")
+    @solo_admin
+    def admin_comanda():
+        r = D.resumen()
+        enviada = (aj()["comanda_enviada"] or "").split("|", 1)
+        return render_template("admin/comanda.html", resumen=r, texto=texto_comanda(r),
+                               enviada={"cuando": enviada[0], "a": enviada[1] if len(enviada) > 1 else ""}
+                               if enviada[0] else None)
+
+    @app.post("/admin/comanda/enviar")
+    @solo_admin
+    def admin_comanda_enviar():
+        """Abre WhatsApp con la comanda escrita, dirigida al contacto elegido (o a elegir en WhatsApp)."""
+        texto = texto_comanda(D.resumen())
+        elegido = request.form.get("contacto", "")
+        contactos = aj()["lista_contactos"]
+        if elegido.isdigit() and int(elegido) < len(contactos):
+            c = contactos[int(elegido)]
+            num = telefono_wa(c["tel"])
+            if not num:
+                flash(f"El móvil de {c['nombre']} no es válido. Corrígelo en Ajustes.", "error")
+                return redirect(url_for("admin_comanda"))
+            quien = c["nombre"]
+        else:
+            num, quien = "", "otro contacto"
+        D.guardar_ajuste("comanda_enviada", datetime.now().strftime("%Y-%m-%d %H:%M") + "|" + quien)
+        D.get_db().commit()
+        return redirect(wa(num, texto.split("\n")))
 
     @app.get("/admin/recordatorios")
     @solo_admin
@@ -634,6 +667,14 @@ def create_app(test_config=None):
                       ("del cierre." if cuenta == "cierre" else "de la comida."), "error")
                 cuenta = "no"
             D.guardar_ajuste("cuenta_atras", cuenta)
+            contactos = []
+            for nombre, tel in zip(request.form.getlist("contacto_nombre"), request.form.getlist("contacto_tel")):
+                nombre, tel = " ".join(nombre.split())[:60], limpiar_telefono(tel)
+                if nombre and tel:
+                    contactos.append({"nombre": nombre, "tel": tel})
+                elif nombre or tel:
+                    flash(f"Contacto incompleto ({nombre or tel}): hace falta nombre y móvil. No se ha guardado.", "error")
+            D.guardar_ajuste("contactos", json.dumps(contactos[:20], ensure_ascii=False))
             for k in ("cierre_auto", "mostrar_apuntados", "permitir_fuera_lista", "pedir_notas"):
                 D.guardar_ajuste(k, "1" if request.form.get(k) else "0")
             D.get_db().commit()

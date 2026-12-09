@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Gestión Menú · Code por Hombrelobo
 """Acceso a SQLite: esquema, ajustes y consultas comunes."""
+import json
 import os
 import secrets
 import sqlite3
@@ -64,6 +65,8 @@ DEFAULTS = {
     "mostrar_apuntados": "1",
     "permitir_fuera_lista": "1",
     "pedir_notas": "1",
+    "contactos": "[]",             # JSON [{nombre, tel}]: a quién se puede mandar la comanda por WhatsApp
+    "comanda_enviada": "",         # «AAAA-MM-DD HH:MM|Nombre» de la última comanda enviada
     "telegram_token": "",
     "telegram_chats": "",
     "telegram_copia": "0",
@@ -137,6 +140,10 @@ def ajustes():
     for k in ("mostrar_apuntados", "permitir_fuera_lista", "pedir_notas"):
         a[k] = a[k] == "1"
     a["mapa"] = enlace_mapa(a["direccion"])
+    try:
+        a["lista_contactos"] = [c for c in json.loads(a["contactos"] or "[]") if c.get("nombre") and c.get("tel")]
+    except (ValueError, AttributeError):
+        a["lista_contactos"] = []
     a["cuenta"] = None
     objetivo = {"cierre": cierre, "comida": comida}.get(a["cuenta_atras"])
     if objetivo:

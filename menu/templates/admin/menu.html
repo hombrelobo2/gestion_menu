@@ -52,31 +52,10 @@
 </section>
 
 <section id="resumen" style="scroll-margin-top:120px">
-  <div class="titulo-seccion"><h2>📋 Resumen para el restaurante</h2><span class="muted peq">{{ resumen.total }} comensales</span></div>
-  <div class="tarjeta">
-    {% for k, nombre, corto in GRUPOS %}
-    {% set filas = resumen.por[k] %}
-    {% if filas %}
-    <h3 class="resumen-grupo">{{ nombre }}</h3>
-    <ul class="resumen-lista">
-      {% for x in filas %}<li class="{{ 'cero' if not x.n }}"><b>{{ x.n }}</b><span>{{ x.nombre }}{% if not x.activo %} <small class="muted">(retirado)</small>{% endif %}</span></li>{% endfor %}
-      {% if resumen.sin[k] and resumen.total %}<li class="cero"><b>{{ resumen.sin[k] }}</b><span class="muted">sin elegir (ver fuera de lista)</span></li>{% endif %}
-    </ul>
-    {% endif %}
-    {% endfor %}
-    {% if resumen.fuera %}
-    <h3 class="resumen-grupo">Fuera de lista</h3>
-    <ul class="resumen-texto">{% for f in resumen.fuera %}<li><b>{{ f.nombre }}:</b> {{ f.fuera_texto }}</li>{% endfor %}</ul>
-    {% endif %}
-    {% if resumen.notas %}
-    <h3 class="resumen-grupo">⚠️ Alergias y notas</h3>
-    <ul class="resumen-texto">{% for n in resumen.notas %}<li><b>{{ n.nombre }}:</b> {{ n.notas }}</li>{% endfor %}</ul>
-    {% endif %}
-    <div class="botones" style="margin-top:16px">
-      <button class="btn oro" type="button" data-copiar="{{ texto_resumen }}">📋 Copiar resumen</button>
-      <a class="btn wa" href="https://wa.me/?text={{ texto_resumen|urlencode }}" target="_blank" rel="noopener">💬 Mandar por WhatsApp</a>
-    </div>
-    <p class="ayuda">Para pasárselo al restaurante: cuenta solo a los apuntados (no a los anulados).</p>
-  </div>
+  <a class="tarjeta enlace-comanda" href="{{ url_for('admin_comanda') }}">
+    <span class="ico">📋</span>
+    <span><b>Comanda para el restaurante</b><small>{{ resumen.total }} comensales · totales por plato, fuera de lista y alergias · enviar por WhatsApp</small></span>
+    <span class="flecha">→</span>
+  </a>
 </section>
 {% endblock %}

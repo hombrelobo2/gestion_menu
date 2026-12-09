@@ -11,9 +11,10 @@ Se manda el enlace al grupo de WhatsApp y cada persona:
 Los organizadores, desde `/admin`:
 
 - **Comensales:** cifras (apuntados, fuera de lista, con alergias, anulados), cerrar/reabrir la lista, alta a mano, y por cada persona **✏️ Modificar** (nombre, móvil, menú y notas, aunque la lista esté cerrada), **Anular** / **Recuperar** y, una vez anulada, **Borrar**. Avisos de nombres repetidos, móviles compartidos y móviles no válidos. CSV.
-- **Menú:** añadir, editar, ordenar, **retirar** (ya no se ofrece, pero quien lo eligió lo conserva) o borrar platos. **Resumen para el restaurante:** cuántos de cada plato, los «fuera de lista» y las alergias, con botones para **copiarlo** o **mandarlo por WhatsApp**.
+- **Menú:** añadir, editar, ordenar, **retirar** (ya no se ofrece, pero quien lo eligió lo conserva) o borrar platos.
+- **Comanda para el restaurante:** el total de cada plato (*5 × Paella*), los «fuera de lista» y las alergias. Se manda por **WhatsApp al contacto elegido** (el restaurante u otro de los guardados en Ajustes), o se copia o imprime.
 - **Avisos:** un botón **💬 Enviar** por persona que abre WhatsApp con el **recordatorio** ya escrito: día y hora, lugar con enlace al mapa, su menú, sus notas, el precio y su enlace para cambiarlo. Se marca quién lo tiene enviado; se puede empezar otra ronda.
-- **Ajustes:** título, texto, precio y qué incluye, lugar y dirección, fecha y hora de la comida, **cierre automático** de la lista, **cuenta atrás** (al cierre o a la comida), permitir o no «fuera de lista», pedir o no alergias, mostrar quién se ha apuntado, **Telegram** (aviso de cada alta, cambio o baja, y copia nocturna), **copia de seguridad** (.zip) y **empezar de cero** para la próxima comida.
+- **Ajustes:** título, texto, precio y qué incluye, lugar y dirección, fecha y hora de la comida, **cierre automático** de la lista, **cuenta atrás** (al cierre o a la comida), permitir o no «fuera de lista», pedir o no alergias, mostrar quién se ha apuntado, **contactos para la comanda**, **Telegram** (aviso de cada alta, cambio o baja, y copia nocturna), **copia de seguridad** (.zip) y **empezar de cero** para la próxima comida.
 
 > **Sobre WhatsApp:** una web no puede mandar mensajes sola (eso requiere la API de WhatsApp Business, de pago). Los botones 💬 abren el chat de esa persona con el texto escrito y solo hay que pulsar enviar.
 

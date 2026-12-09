@@ -65,6 +65,18 @@
       {% endfor %}
     </div>
 
+    <h3 style="margin-top:22px; scroll-margin-top:120px" id="contactos">📞 Contactos para la comanda</h3>
+    <p class="ayuda" style="margin:-4px 0 10px">El restaurante, quien organiza… En la comanda eliges a cuál mandarla por WhatsApp. Para quitar uno, borra su nombre y su móvil.</p>
+    <div class="filas-contacto" data-filas-contacto>
+      {% for c in aj.lista_contactos + [{'nombre': '', 'tel': ''}] %}
+      <div class="fila-contacto">
+        <input type="text" name="contacto_nombre" maxlength="60" value="{{ c.nombre }}" placeholder="Nombre" aria-label="Nombre del contacto">
+        <input type="tel" name="contacto_tel" maxlength="20" value="{{ c.tel }}" placeholder="Móvil" inputmode="tel" aria-label="Móvil del contacto">
+      </div>
+      {% endfor %}
+    </div>
+    <button class="btn sec peq" type="button" data-anadir-contacto style="margin-bottom:6px">➕ Otro contacto</button>
+
     <h3 style="margin-top:22px">🍽️ Formulario y portada</h3>
     {% for k, t in [('permitir_fuera_lista', 'Permitir «Menú fuera de lista» (dos primeros, dos segundos…)'),
                     ('pedir_notas', 'Pedir alergias o intolerancias'),

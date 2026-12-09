@@ -58,6 +58,17 @@
     casilla.addEventListener('change', pintar); pintar();
   });
 
+  // Ajustes: añadir otra fila de contacto para la comanda
+  document.querySelectorAll('[data-anadir-contacto]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var filas = document.querySelector('[data-filas-contacto]');
+      var nueva = filas.lastElementChild.cloneNode(true);
+      nueva.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+      filas.appendChild(nueva);
+      nueva.querySelector('input').focus();
+    });
+  });
+
   // Envío por WhatsApp desde el panel: se abre en otra pestaña y la fila se marca al momento
   document.querySelectorAll('form[data-enviado]').forEach(function (f) {
     f.addEventListener('submit', function () {
