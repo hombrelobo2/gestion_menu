@@ -7,7 +7,12 @@
   <div class="aviso info">Antes de mandarlos, pon {% if not aj.cuando %}el <b>día y la hora</b>{% endif %}{% if not aj.cuando and not aj.lugar %} y {% endif %}{% if not aj.lugar %}el <b>lugar</b>{% endif %}
     de la comida en <a href="{{ url_for('admin_ajustes') }}">Ajustes</a>.</div>
   {% endif %}
-  <div class="tarjeta">
+  {% if aj.abierta %}
+  <div class="aviso info">🔒 Los recordatorios se mandan <b>cuando se cierre la lista</b>, para que lleven el menú definitivo.
+    {% if aj.cierre_txt and aj.cierre_auto == '1' %}Se cierra sola el {{ aj.cierre_txt }}.{% else %}Ciérrala desde <a href="{{ url_for('admin') }}">Comensales</a>.{% endif %}
+    Mientras, puedes ver cómo quedará el mensaje.</div>
+  {% endif %}
+  <div class="tarjeta{{ ' bloqueada' if aj.abierta }}">
     <p class="muted peq">Pulsa 💬 en cada persona: se abre WhatsApp con el recordatorio ya escrito (día, lugar con mapa, su menú y su enlace para cambiarlo) y solo tienes que darle a enviar.</p>
     {% if ejemplo %}
     <details class="plegable"><summary class="peq">👀 Ver cómo queda el mensaje</summary>
@@ -24,7 +29,7 @@
         {% if telefono_wa(c.telefono) %}
         <form method="post" action="{{ url_for('admin_recordar', pid=c.id) }}" target="_blank" data-enviado>
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-          <button class="btn wa peq">💬 {{ 'Reenviar' if c.recordado else 'Enviar' }}</button>
+          <button class="btn wa peq" {{ 'disabled' if aj.abierta }}>💬 {{ 'Reenviar' if c.recordado else 'Enviar' }}</button>
         </form>
         {% else %}<a class="btn sec peq" href="{{ url_for('admin_comensal', pid=c.id) }}">Poner móvil</a>{% endif %}
       </li>

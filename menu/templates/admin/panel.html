@@ -70,7 +70,7 @@
       <div class="acciones-comensal">
         <a class="btn sec peq" href="{{ url_for('admin_comensal', pid=c.id) }}">✏️ Modificar</a>
         {% set w = wa_enlace_personal(c) %}
-        {% if w and c.estado == 'activo' %}<a class="btn wa peq" href="{{ w }}" target="_blank" rel="noopener" title="Mandarle su enlace">💬</a>{% endif %}
+        {% if w and c.estado == 'activo' and aj.abierta %}<a class="btn wa peq" href="{{ w }}" target="_blank" rel="noopener" title="Mandarle su enlace">💬</a>{% endif %}
         <form method="post" action="{{ url_for('admin_comensal', pid=c.id) }}"
               {% if c.estado == 'activo' %}data-confirmar="¿Anular a {{ c.nombre }}? Dejará de contar para la comida."{% endif %}>
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">

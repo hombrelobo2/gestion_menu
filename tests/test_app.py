@@ -176,9 +176,17 @@ def test_flujo_completo():
     r = h.post(f"/yo/{lucia}/reactivar", data={"_csrf": t3}, follow_redirects=True)
     assert "Vuelves a estar apuntado" in r.text
 
-    # --- recordatorio por WhatsApp
+    # --- recordatorio por WhatsApp: solo con la lista cerrada
+    assert "Mandarle su enlace" in c.get("/admin").text              # lista abierta: 💬 de su enlace
     r = c.get("/admin/recordatorios")
-    assert "0/4 enviados" in r.text and "Te recordamos" in r.text
+    assert "cuando se cierre la lista" in r.text and "Te recordamos" in r.text and "disabled" in r.text
+    r = c.post(f"/admin/recordar/{pers['Ana García López']}", data={"_csrf": tok}, follow_redirects=True)
+    assert "cuando se cierre la lista" in r.text and "0/4 enviados" in r.text
+    c.post("/admin/estado", data={"_csrf": tok, "valor": "cerrada"})
+    assert "Mandarle su enlace" not in c.get("/admin").text          # lista cerrada: ya no
+    assert "Mandarle su menú" in c.get(f"/admin/comensal/{pers['Ana García López']}").text   # la ficha, siempre
+    r = c.get("/admin/recordatorios")
+    assert "0/4 enviados" in r.text and "cuando se cierre la lista" not in r.text
     r = c.post(f"/admin/recordar/{pers['Ana García López']}", data={"_csrf": tok})
     assert r.status_code == 302 and r.headers["Location"].startswith("https://wa.me/34600111222?text=")
     msg = unquote(r.headers["Location"])
@@ -193,8 +201,7 @@ def test_flujo_completo():
     c.post("/admin/recordatorios/reiniciar", data={"_csrf": tok})
     assert "0/4 enviados" in c.get("/admin/recordatorios").text
 
-    # --- cierre: ya no se apunta ni cambia nadie, el organizador sí
-    c.post("/admin/estado", data={"_csrf": tok, "valor": "cerrada"})
+    # --- cierre: ya no se apunta ni cambia nadie, el organizador sí (sigue cerrada desde los recordatorios)
     assert "Lista cerrada" in app.test_client().get("/").text
     r = m.post(f"/yo/{ana}/cambiar", data={"_csrf": t, "primero": pl["Ensalada de la casa"],
                                             "segundo": pl["Solomillo"], "postre": pl["Flan"]}, follow_redirects=True)

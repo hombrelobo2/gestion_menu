@@ -157,7 +157,7 @@ def create_app(test_config=None):
                         "Tu enlace para ver o cambiar tu menú:",
                         url_externa("yo", token=p["token"])])
 
-    def wa_recordatorio(c):
+    def wa_recordatorio(c, como_cerrada=False):
         """El recordatorio: día, lugar, su menú y el enlace para cambiarlo. El enlace va solo en su línea."""
         num = telefono_wa(c["telefono"])
         if not num:
@@ -177,7 +177,7 @@ def create_app(test_config=None):
             lineas.append(f"⚠️ Tus notas: {c['notas']}")
         if a["precio"]:
             lineas.append(f"💶 {a['precio']}")
-        lineas += ["", "Para ver o cambiar tu menú:" if a["abierta"] else "Tu menú:",
+        lineas += ["", "Para ver o cambiar tu menú:" if a["abierta"] and not como_cerrada else "Tu menú:",
                    url_externa("yo", token=c["token"])]
         return wa(num, lineas)
 
@@ -620,7 +620,8 @@ def create_app(test_config=None):
         lista = D.comensales("activo")
         return render_template("admin/recordatorios.html", comensales=lista, compartido=compartidos(lista),
                                enviados=sum(1 for p in lista if p["recordado"]),
-                               ejemplo=unquote(wa_recordatorio(lista[0]).split("text=", 1)[1])
+                               # la vista previa, tal como saldrá (los recordatorios se mandan con la lista cerrada)
+                               ejemplo=unquote(wa_recordatorio(lista[0], como_cerrada=True).split("text=", 1)[1])
                                if lista and wa_recordatorio(lista[0]) else "")
 
     @app.post("/admin/recordar/<int:pid>")
@@ -630,6 +631,9 @@ def create_app(test_config=None):
         c = D.comensal(pid)
         if not c or c["estado"] != "activo":
             abort(404)
+        if aj()["abierta"]:     # con la lista abierta el menú aún puede cambiar
+            flash("Los recordatorios se mandan cuando se cierre la lista, para que lleven el menú definitivo.", "error")
+            return redirect(url_for("admin_recordatorios"))
         enlace = wa_recordatorio(c)
         if not enlace:
             flash(f"{c['nombre']} no tiene un móvil válido. Corrígelo en Comensales.", "error")

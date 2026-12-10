@@ -4,7 +4,7 @@ Comensales de la comida de un grupo desde el móvil: la gente se apunta con nomb
 
 - **Repo:** https://github.com/hombrelobo2/gestion_menu (rama `main`, **público**, GPL-3.0, «Code por Hombrelobo»)
 - **Origen:** fork de Amigo Invidente 1.3.0 (`43bdb76`), que a su vez viene de CestaOLA: misma estética, CSRF, cookie de persona, cuenta atrás, cierre automático, Telegram, copias, empezar de cero y Docker.
-- **Versión actual:** 1.1.0
+- **Versión actual:** 1.1.1
 
 ---
 
@@ -67,6 +67,8 @@ tests/test_app.py   prueba de extremo a extremo
 
 ## Decisiones
 
+- **WhatsApp según el plazo** (1.1.1): con la lista **abierta**, en Comensales está el 💬 para mandar a cada uno su enlace (para apuntarse o cambiar el menú) y los recordatorios de Avisos están desactivados (también en el servidor), con un aviso y la vista previa tal como saldrá. Con la lista **cerrada** es al revés: desaparece el 💬 de Comensales y se activan los recordatorios, que ya llevan el menú definitivo. La ficha de cada persona mantiene siempre «💬 Mandarle su menú» (para avisar a alguien a quien el organizador le ha cambiado el plato con la lista cerrada).
+
 - **Comanda** (1.1.0, `/admin/comanda`, desde Menú y Comensales): totales por plato («5 × Paella»), los que no tienen plato de un grupo («1 × sin segundo de la lista, ver abajo»), fuera de lista y alergias; solo cuenta a los apuntados. Se manda por WhatsApp **al contacto elegido** de los guardados en *Ajustes → Contactos para la comanda* (restaurante, organizadores…) o a «Otro contacto» (se elige en WhatsApp). También copiar e imprimir/PDF (estilo de impresión sin barra ni botones). Queda anotado cuándo y a quién se mandó la última.
 
 - **Elección:** sin «fuera de lista» hay que elegir uno de cada grupo que tenga platos. Con «fuera de lista» hay que explicarlo y los platos marcados son opcionales. Se comprueba en el servidor que cada plato es de su grupo.
@@ -93,3 +95,4 @@ Todo en español; móvil primero; versión en `VERSION` y en cada commit («1.0.
 |---|---|
 | 1.0.0 | Fork de Amigo Invidente: menú por grupos, elección con «fuera de lista», modificar/anular desde admin, resumen para el restaurante, recordatorios por WhatsApp con día y lugar, Docker (8520) y systemd (8002) |
 | 1.1.0 | Comanda para el restaurante con totales por plato; envío por WhatsApp a un contacto guardado; imprimir |
+| 1.1.1 | Botones de WhatsApp según el plazo: enlace personal con la lista abierta, recordatorios con la lista cerrada |

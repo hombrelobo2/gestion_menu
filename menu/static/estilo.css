@@ -450,3 +450,4 @@ a.chip:hover { background: rgba(255,255,255,.22); }
   body { background: #fff; }
   .hoja-comanda { box-shadow: none; border: 0; }
 }
+.tarjeta.bloqueada .lista-envios { opacity: .55; }
