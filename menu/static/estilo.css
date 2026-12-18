@@ -451,3 +451,10 @@ a.chip:hover { background: rgba(255,255,255,.22); }
   .hoja-comanda { box-shadow: none; border: 0; }
 }
 .tarjeta.bloqueada .lista-envios { opacity: .55; }
+
+/* Quién ha pedido cada plato (Comensales) */
+.por-plato { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 8px; }
+.por-plato li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 12px; background: #fff;
+  border: 1px solid var(--linea); border-radius: 10px; }
+.por-plato .cuantos { font-family: var(--serif); font-weight: 700; color: var(--vino); font-size: 1.15rem; line-height: 1.2; }
+.por-plato .quien { grid-column: 1 / -1; color: var(--suave); font-size: .9rem; }

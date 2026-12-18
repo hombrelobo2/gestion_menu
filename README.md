@@ -10,7 +10,7 @@ Se manda el enlace al grupo de WhatsApp y cada persona:
 
 Los organizadores, desde `/admin`:
 
-- **Comensales:** cifras (apuntados, fuera de lista, con alergias, anulados), cerrar/reabrir la lista, alta a mano, y por cada persona **✏️ Modificar** (nombre, móvil, menú y notas, aunque la lista esté cerrada), **Anular** / **Recuperar** y, una vez anulada, **Borrar**. Avisos de nombres repetidos, móviles compartidos y móviles no válidos. CSV.
+- **Comensales:** cifras (apuntados, fuera de lista, con alergias, anulados), **quién ha pedido cada plato** (*Paella: Paco, José…*), cerrar/reabrir la lista, alta a mano, y por cada persona **✏️ Modificar** (nombre, móvil, menú y notas, aunque la lista esté cerrada), **Anular** / **Recuperar** y, una vez anulada, **Borrar**. Avisos de nombres repetidos, móviles compartidos y móviles no válidos. CSV.
 - **Menú:** añadir, editar, ordenar, **retirar** (ya no se ofrece, pero quien lo eligió lo conserva) o borrar platos.
 - **Comanda para el restaurante:** el total de cada plato (*5 × Paella*), los «fuera de lista» y las alergias. Se manda por **WhatsApp al contacto elegido** (el restaurante u otro de los guardados en Ajustes), o se copia o imprime.
 - **Avisos:** un botón **💬 Enviar** por persona que abre WhatsApp con el **recordatorio** ya escrito: día y hora, lugar con enlace al mapa, su menú, sus notas, el precio y su enlace para cambiarlo. Se marca quién lo tiene enviado; se puede empezar otra ronda.

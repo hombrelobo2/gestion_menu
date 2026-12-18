@@ -132,6 +132,12 @@ def test_flujo_completo():
     assert "Crema de calabaza" not in c.get("/admin/menu").text
     c.post("/admin/menu", data={"_csrf": tok, "accion": "recuperar", "pid": pl["Merluza en salsa verde"]})
 
+    # --- en Comensales: quién ha pedido cada plato
+    r = c.get("/admin")
+    i = r.text.index("Quién ha pedido cada plato"); bloque = r.text[i:r.text.index('id="comensales"')]
+    assert "Croquetas caseras" in bloque and "Ana García López, Lucía García López" in bloque
+    assert "Fuera de lista" in bloque and "Dos primeros: croquetas y ensalada" in bloque
+
     # --- comanda para el restaurante
     assert "3 comensales" in c.get("/admin/menu").text
     r = c.get("/admin/comanda")

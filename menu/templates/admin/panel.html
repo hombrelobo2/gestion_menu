@@ -46,6 +46,33 @@
   </details>
 </section>
 
+{% if resumen.total %}
+<section id="por-platos" style="scroll-margin-top:120px">
+  <details class="tarjeta plegable" open>
+    <summary>🍽️ Quién ha pedido cada plato</summary>
+    {% for k, nombre, corto in GRUPOS %}
+    {% set filas = resumen.por[k]|selectattr('n')|list %}
+    {% if filas %}
+    <h3 class="resumen-grupo">{{ nombre }}</h3>
+    <ul class="por-plato">
+      {% for x in filas %}
+      <li><b>{{ x.nombre }}{% if not x.activo %} <small class="muted">(retirado)</small>{% endif %}</b>
+        <span class="cuantos">{{ x.n }}</span>
+        <span class="quien">{{ x.quien|join(', ') }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% endfor %}
+    {% if resumen.fuera %}
+    <h3 class="resumen-grupo">Fuera de lista</h3>
+    <ul class="por-plato">
+      {% for f in resumen.fuera %}<li><b>{{ f.nombre }}</b><span class="quien">{{ f.fuera_texto }}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </details>
+</section>
+{% endif %}
+
 <section id="comensales" style="scroll-margin-top:120px">
   <div class="titulo-seccion"><h2>Comensales</h2></div>
   <div class="pestanas-filtro">

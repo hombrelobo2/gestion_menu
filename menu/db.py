@@ -228,10 +228,12 @@ def resumen():
     db = get_db()
     por = {k: [] for k, _, _ in GRUPOS}
     for p in platos():
-        n = db.execute(f"SELECT COUNT(*) FROM personas WHERE estado='activo' AND {p['grupo']}_id = ?",
-                       (p["id"],)).fetchone()[0]
+        quien = [r["nombre"] for r in db.execute(
+            f"SELECT nombre FROM personas WHERE estado='activo' AND {p['grupo']}_id = ? ORDER BY nombre COLLATE NOCASE",
+            (p["id"],))]
+        n = len(quien)
         if n or p["activo"]:
-            por[p["grupo"]].append({"nombre": p["nombre"], "n": n, "activo": p["activo"]})
+            por[p["grupo"]].append({"nombre": p["nombre"], "n": n, "activo": p["activo"], "quien": quien})
     sin = {k: db.execute(f"SELECT COUNT(*) FROM personas WHERE estado='activo' AND {k}_id IS NULL").fetchone()[0]
            for k, _, _ in GRUPOS}
     total = db.execute("SELECT COUNT(*) FROM personas WHERE estado='activo'").fetchone()[0]

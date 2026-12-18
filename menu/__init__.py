@@ -424,6 +424,7 @@ def create_app(test_config=None):
         filtro = request.args.get("ver", "activo")
         lista = [p for p in todos if filtro == "todos" or p["estado"] == filtro]
         return render_template("admin/panel.html", comensales=lista, filtro=filtro, repetidos=repetidos,
+                               resumen=D.resumen(),
                                compartido=compartidos(todos), carta=D.platos_por_grupo(solo_activos=False),
                                activos=sum(1 for p in todos if p["estado"] == "activo"),
                                anulados=sum(1 for p in todos if p["estado"] == "anulado"),
